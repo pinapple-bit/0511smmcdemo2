@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1142 國際策略管理 - 南亞科技企業深度分析</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* 側邊欄動畫 */
+        #sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 封面動畫與裝飾 */
+        @keyframes gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+        .orb { animation: float 6s ease-in-out infinite; }
+
+        /* 字卡翻轉 */
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card:hover .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { backface-visibility: hidden; border-radius: 1rem; }
+        .card-back { transform: rotateY(180deg); }
+
+        .section-hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 overflow-x-hidden">
+
+    <!-- 頂部精簡功能條 -->
+    <header class="fixed top-0 w-full z-40 backdrop-blur-md bg-white/70 border-b border-slate-200 dark:bg-slate-900/80 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <!-- 選單開關按鈕 -->
+                <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors" title="Toggle Menu">
+                    <i data-lucide="menu" id="menu-icon"></i>
+                </button>
+                <div class="font-bold text-lg flex items-center gap-2 cursor-pointer" onclick="showSection('home')">
+                    <i data-lucide="microchip" class="text-blue-500"></i>
+                    <span class="hidden xs:inline">Nanya Tech</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1 sm:gap-2">
+                <!-- 語音導覽 置頂 -->
+                <button onclick="speak()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300" title="Speech">
+                    <i data-lucide="volume-2" size="20"></i>
+                </button>
+                <!-- 雙語切換 置頂 -->
+                <button onclick="toggleLang()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300" title="Language">
+                    <i data-lucide="languages" size="20"></i>
+                </button>
+                <!-- 明暗模式 置頂 -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300" title="Dark Mode">
+                    <i id="theme-icon" data-lucide="moon" size="20"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 背景遮罩 (側邊欄開啟時) -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+    <!-- 左側導覽側邊欄 -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-72 bg-white dark:bg-slate-900 shadow-2xl z-50 -translate-x-full border-r border-slate-200 dark:border-slate-800">
+        <div class="p-6 flex flex-col h-full">
+            <div class="flex items-center justify-between mb-10">
+                <span class="font-bold text-xl dark:text-white flex items-center gap-2">
+                    <i data-lucide="navigation" class="text-blue-500"></i>導覽選單
+                </span>
+                <button onclick="toggleSidebar()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" size="20"></i>
+                </button>
+            </div>
+
+            <nav class="flex flex-col gap-2">
+                <button onclick="showSection('home'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.home">
+                    <i data-lucide="home" size="18" class="group-hover:scale-110"></i>首頁
+                </button>
+                <button onclick="showSection('team'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.team">
+                    <i data-lucide="users" size="18" class="group-hover:scale-110"></i>小組成員
+                </button>
+                <button onclick="showSection('company'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.company">
+                    <i data-lucide="info" size="18" class="group-hover:scale-110"></i>公司介紹
+                </button>
+                <button onclick="showSection('analysis'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.analysis">
+                    <i data-lucide="bar-chart-3" size="18" class="group-hover:scale-110"></i>策略分析
+                </button>
+                <button onclick="showSection('interactive'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.interactive">
+                    <i data-lucide="brain" size="18" class="group-hover:scale-110"></i>互動學習
+                </button>
+                <button onclick="showSection('reflection'); toggleSidebar()" class="nav-link-btn flex items-center gap-3 p-4 rounded-xl text-left hover:bg-blue-500 hover:text-white transition-all group" data-key="nav.reflection">
+                    <i data-lucide="message-square" size="18" class="group-hover:scale-110"></i>協作反思
+                </button>
+            </nav>
+
+            <div class="mt-auto p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <p class="text-xs opacity-50 mb-1" data-key="course">1142 國際策略管理</p>
+                <p class="text-sm font-bold truncate">Nanya Tech Project</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="pt-16 min-h-screen">
+        <!-- 首頁 -->
+        <section id="home" class="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 overflow-hidden">
+            <div class="orb absolute top-1/4 -left-20 w-64 h-64 bg-purple-500/20 blur-[80px] rounded-full dark:bg-purple-600/10"></div>
+            <div class="orb absolute bottom-1/4 -right-20 w-80 h-80 bg-blue-500/20 blur-[100px] rounded-full dark:bg-blue-600/10" style="animation-delay: -2s;"></div>
+            
+            <div class="relative z-10">
+                <div class="mb-8 p-6 bg-white/30 dark:bg-slate-800/30 backdrop-blur-xl rounded-3xl inline-block shadow-2xl border border-white/50 dark:border-slate-700/50 animate-bounce">
+                    <i data-lucide="cpu" class="text-indigo-600 dark:text-indigo-400 w-16 h-16"></i>
+                </div>
+                <h1 id="hero-title" class="text-3xl md:text-5xl font-black mb-6 tracking-tight" data-key="title">
+                    <span class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">
+                        南亞科技(Nanya Technology)
+                    </span>
+                    <br>
+                    <span class="text-slate-800 dark:text-white">企業深度分析報告</span>
+                </h1>
+                <p class="text-xl font-medium opacity-80 mb-10 max-w-3xl mx-auto dark:text-slate-300" data-key="hero.subtitle">
+                    智慧世代的最佳記憶體夥伴：從傳統供應商向 AI 戰略夥伴轉型
+                </p>
+                <div class="flex flex-wrap justify-center gap-6">
+                    <button onclick="showSection('company')" class="group relative px-10 py-4 bg-indigo-600 text-white rounded-full font-bold text-lg hover:bg-indigo-700 transition-all shadow-xl hover:shadow-indigo-500/40">
+                        <span data-key="hero.startBtn">開始探索</span>
+                    </button>
+                    <div class="px-8 py-4 bg-white/50 dark:bg-slate-800/50 backdrop-blur-md rounded-full border border-slate-200 dark:border-slate-700 shadow-lg flex items-center gap-3">
+                        <i data-lucide="database" class="text-blue-500"></i>
+                        <span class="font-bold">Stock: 2408.TW</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 小組成員 -->
+        <section id="team" class="section-hidden py-20 px-6 max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold flex items-center justify-center gap-3 dark:text-white">
+                    <i data-lucide="users" class="text-blue-500"></i> <span data-key="team.title">小組成員介紹</span>
+                </h2>
+                <p class="mt-4 opacity-70 dark:text-slate-400" data-key="team.description">我們共同協作完成了此專案，深度研究半導體記憶體產業之策略佈局。</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <!-- 成員卡片 -->
+                <script>
+                    const members = ["楊承逸", "王齡誼", "呂沛岑", "吳羽棠", "吳櫂笙", "吳樹豫", "葉芳辰"];
+                    const colors = ["bg-blue-100 text-blue-600", "bg-green-100 text-green-600", "bg-yellow-100 text-yellow-600", "bg-purple-100 text-purple-600", "bg-orange-100 text-orange-600", "bg-red-100 text-red-600", "bg-indigo-100 text-indigo-600"];
+                    members.forEach((m, i) => {
+                        document.write(`
+                            <div class="p-4 md:p-6 rounded-2xl border bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-center shadow-sm">
+                                <div class="w-12 h-12 md:w-16 md:h-16 ${colors[i]} rounded-full mx-auto flex items-center justify-center text-xl font-bold mb-4">${m[0]}</div>
+                                <h3 class="font-bold dark:text-white">${m}</h3>
+                                <p class="text-xs opacity-60 dark:text-slate-400">小組成員</p>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </section>
+
+        <!-- 公司介紹 -->
+        <section id="company" class="section-hidden py-20 px-6 max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold mb-12 text-center dark:text-white" data-key="company.title">企業定位與資料</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-6 rounded-2xl bg-blue-50 dark:bg-slate-800/50 border border-blue-200/50 dark:border-blue-900/30 shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 dark:text-blue-300">
+                        <i data-lucide="info" class="text-blue-500"></i> <span data-key="company.history">企業概況</span>
+                    </h3>
+                    <p class="text-sm leading-relaxed dark:text-slate-300" data-key="company.historyDetail">成立於 1995 年，為台灣最大、全球第四大的 DRAM 領導廠商。採用 IDM 模式，核心基地座落於泰山南林科技園區。</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-indigo-50 dark:bg-slate-800/50 border border-indigo-200/50 dark:border-indigo-900/30 shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 dark:text-indigo-300">
+                        <i data-lucide="bar-chart-3" class="text-indigo-500"></i> <span data-key="company.financial">財務績效 (2026)</span>
+                    </h3>
+                    <p class="text-sm leading-relaxed dark:text-slate-300" data-key="company.financialDetail">2026 Q1 營收爆發成長 582%，單季獲利 8.41 元一舉彌補過去兩年虧損，資本支出預計高達 500 億元。</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-slate-800/50 border border-emerald-200/50 dark:border-emerald-900/30 shadow-sm">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 dark:text-emerald-300">
+                        <i data-lucide="brain" class="text-emerald-500"></i> <span data-key="company.org">人力與 ESG</span>
+                    </h3>
+                    <ul class="text-sm space-y-2 dark:text-slate-300">
+                        <li>• 員工總數: 3,700人 (研發佔 29.7%)</li>
+                        <li>• 技術指標: 成功開發 10 奈米級製程</li>
+                        <li>• ESG: 連續入選道瓊永續 (DJSI) 指數</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 策略分析 -->
+        <section id="analysis" class="section-hidden py-20 px-6 max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4 text-center dark:text-white" data-key="analysis.title">競爭策略與重大戰略</h2>
+            <p class="text-center opacity-60 mb-12 dark:text-slate-400" data-key="analysis.flipHint">點擊字卡查看分析細節</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="flip-cards-container"></div>
+        </section>
+
+        <!-- 互動學習區 -->
+        <section id="interactive" class="section-hidden py-20 px-6 max-w-6xl mx-auto">
+            <div class="max-w-2xl mx-auto p-8 rounded-3xl border bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-xl">
+                <h2 class="text-2xl font-bold mb-6 flex items-center gap-2 dark:text-white">
+                    <i data-lucide="brain-circuit" class="text-blue-500"></i> <span data-key="interactive.quizTitle">南亞科技知識小測驗</span>
+                </h2>
+                <div id="quiz-container" class="space-y-8 dark:text-slate-200"></div>
+                <div id="quiz-result" class="mt-8 hidden p-6 rounded-2xl bg-blue-500/10 border border-blue-500 text-center dark:bg-blue-500/20"></div>
+                <button id="submit-quiz" onclick="checkQuiz()" class="mt-12 w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 shadow-lg" data-key="interactive.submit">提交答案</button>
+            </div>
+        </section>
+
+        <!-- 反思與協作 -->
+        <section id="reflection" class="section-hidden py-20 px-6 max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold mb-12 text-center dark:text-white" data-key="reflection.title">團隊協作與 AI 運用</h2>
+            <div class="grid md:grid-cols-2 gap-12 text-justify">
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2 dark:text-emerald-400">
+                        <i data-lucide="check-circle-2" class="text-emerald-500"></i> <span data-key="reflection.collab">團隊協作說明</span>
+                    </h3>
+                    <p class="opacity-80 dark:text-slate-300" data-key="reflection.collabText">本小組成員透過定期視訊會議討論核心架構，並使用雲端共享文件進行內容整合。我們針對南亞科技的財報進行集體研析與修正。</p>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="text-xl font-bold flex items-center gap-2 dark:text-indigo-400">
+                        <i data-lucide="x-circle" class="text-indigo-500"></i> <span data-key="reflection.ai">AI 運用揭露</span>
+                    </h3>
+                    <p class="opacity-80 dark:text-slate-300" data-key="reflection.aiText">運用 Gemini 2.5 輔助架構生成與 UI 優化，並協助將南亞科技 2024-2026 的繁瑣數據轉化為易懂的圖表文字與雙語內容。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-20 py-12 border-t bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="space-y-3 mb-8">
+                <h2 class="font-bold text-2xl text-slate-800 dark:text-white" data-key="course">1142 國際策略管理</h2>
+                <p class="text-lg font-medium text-slate-600 dark:text-slate-300" data-key="professor">授課教師：梅筱珍 教授</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold opacity-40 dark:text-slate-500 uppercase tracking-widest">
+                <span>Responsive Web Design (RWD)</span> • <span>Interactive Learning Web</span> • <span>Nanya Technology Study</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'zh';
+        let isDarkMode = false;
+        let isSidebarOpen = false;
+        let selectedAnswers = {};
+
+        const i18n = {
+            zh: {
+                "nav.home": "首頁", "nav.team": "小組成員", "nav.company": "公司介紹", "nav.analysis": "策略分析", "nav.interactive": "互動學習", "nav.reflection": "協作反思",
+                "title": "南亞科技(Nanya Tech)企業深度分析報告", "hero.subtitle": "從 DRAM 供應商向 AI 戰略夥伴轉型的關鍵時刻", "hero.startBtn": "開始探索",
+                "team.title": "小組成員介紹", "team.description": "我們共同協作完成了此專案，深度研究半導體記憶體產業之策略佈局。",
+                "company.title": "企業定位與資料", "company.history": "企業概況", "company.historyDetail": "成立於 1995 年，為台灣最大、全球第四大的 DRAM 領導廠商。採用 IDM 模式，核心基地座落於泰山。",
+                "company.financial": "財務績效", "company.financialDetail": "2026 Q1 獲利 8.41 元，單季彌補過去兩年虧損；2025 EPS 預期轉正至 2.13 元。",
+                "company.org": "人力與 ESG", "analysis.title": "競爭策略與重大戰略", "analysis.flipHint": "點擊字卡查看分析細節",
+                "interactive.quizTitle": "南亞科技知識小測驗", "interactive.submit": "提交答案", "interactive.reset": "重新挑戰",
+                "reflection.title": "團隊協作與 AI 運用", "reflection.collab": "團隊協作說明", "reflection.collabText": "小組成員透過定期討論與雲端工具，共同完成這份研究報告。",
+                "reflection.ai": "AI 運用揭露", "reflection.aiText": "運用 AI 輔助程式撰寫與數據視覺化，提升報告質量。",
+                "course": "1142 國際策略管理", "professor": "授課教師：梅筱珍 教授",
+                "quiz": [
+                    { q: "南亞科技在全球 DRAM 市場的排名約為第幾？", options: ["第一", "第二", "第四"], ans: 2 },
+                    { q: "南亞科技 2026 年預計資本支出金額約為多少？", options: ["100億", "500億", "1000億"], ans: 1 },
+                    { q: "2026年4月，哪一家大廠成為南亞科技的戰略投資者？", options: ["SK海力士", "Intel", "三星"], ans: 0 }
+                ],
+                "cards": [
+                    { front: "自主研發策略", back: "推行「去美光化」，全球專利數突破 7,700 件，擺脫技術授權依賴。" },
+                    { front: "市場空隙填補", back: "當三大廠轉向 HBM 時，南亞科填補 DDR4/LPDDR4 的結構性缺貨。" },
+                    { front: "2026 戰略聯盟", back: "獲得 SK海力士、Cisco、鎧俠等 787 億元私募資助，強化 AI 供應鏈。" }
+                ]
+            },
+            en: {
+                "nav.home": "Home", "nav.team": "Team", "nav.company": "Company", "nav.analysis": "Analysis", "nav.interactive": "Interactive", "nav.reflection": "Reflection",
+                "title": "Nanya Technology (2408.TW) Analysis Report", "hero.subtitle": "Transforming from DRAM Supplier to AI Strategic Partner", "hero.startBtn": "Explore Now",
+                "team.title": "Team Members", "team.description": "Collaborative research on strategic positioning in the DRAM industry.",
+                "company.title": "Company Profile", "company.history": "Positioning", "company.historyDetail": "Founded in 1995, Nanya is the world's 4th largest DRAM vendor.",
+                "company.financial": "Financials", "company.financialDetail": "2026 Q1 EPS 8.41, recovering past losses in one quarter.",
+                "company.org": "Human & ESG", "analysis.title": "Strategy", "analysis.flipHint": "Click cards for details",
+                "interactive.quizTitle": "Knowledge Quiz", "interactive.submit": "Submit", "interactive.reset": "Retry",
+                "reflection.title": "AI & Collaboration", "reflection.collab": "Teamwork", "reflection.collabText": "Team synchronized via shared docs for collective content creation.",
+                "reflection.ai": "AI Disclosure", "reflection.aiText": "Utilized AI for coding logic and bilingual proofreading.",
+                "course": "1142 Int. Strategic Management", "professor": "Instructor: Prof. Mei Hsiao-Chen",
+                "quiz": [
+                    { q: "What is Nanya's global ranking in the DRAM market?", options: ["1st", "2nd", "4th"], ans: 2 },
+                    { q: "What is the expected Capex for Nanya in 2026?", options: ["10bn", "50bn", "100bn"], ans: 1 },
+                    { q: "Which giant invested in Nanya in April 2026?", options: ["SK Hynix", "Intel", "Samsung"], ans: 0 }
+                ],
+                "cards": [
+                    { front: "R&D Strategy", back: "De-micronization with 7,700+ patents to reduce licensing risks." },
+                    { front: "Market Gap", back: "Filling DDR4/LPDDR4 shortages as giants shift to HBM." },
+                    { front: "2026 Alliance", back: "Raised NT$78.7bn from SK Hynix, Cisco, etc., to fortify AI supply chain." }
+                ]
+            }
+        };
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const icon = document.getElementById('menu-icon');
+            
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('opacity-100'), 10);
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.remove('opacity-100');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        function updateUI() {
+            const t = i18n[currentLang];
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) el.innerText = t[key];
+            });
+            renderCards();
+            renderQuiz();
+            lucide.createIcons();
+        }
+
+        function toggleLang() { currentLang = currentLang === 'zh' ? 'en' : 'zh'; updateUI(); }
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark', isDarkMode);
+            document.getElementById('theme-icon').setAttribute('data-lucide', isDarkMode ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('section-hidden'));
+            document.getElementById(id).classList.remove('section-hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCards() {
+            const container = document.getElementById('flip-cards-container');
+            container.innerHTML = i18n[currentLang].cards.map(card => `
+                <div class="card h-64 [perspective:1000px]">
+                    <div class="card-inner relative h-full w-full shadow-lg border border-slate-200 dark:border-slate-700 rounded-2xl">
+                        <div class="card-front absolute inset-0 bg-white dark:bg-slate-800 flex flex-col items-center justify-center p-6 text-center">
+                            <i data-lucide="layers" class="mb-4 text-blue-500 opacity-50"></i>
+                            <h3 class="text-xl font-bold dark:text-white">${card.front}</h3>
+                        </div>
+                        <div class="card-back absolute inset-0 bg-blue-600 text-white flex items-center justify-center p-6 text-center">
+                            <p class="text-base font-medium">${card.back}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = i18n[currentLang].quiz.map((q, qIdx) => `
+                <div class="space-y-4">
+                    <p class="font-semibold text-lg dark:text-white">${qIdx + 1}. ${q.q}</p>
+                    <div class="grid gap-3">
+                        ${q.options.map((opt, oIdx) => `
+                            <button onclick="selectAnswer(${qIdx}, ${oIdx})" id="q${qIdx}-o${oIdx}" class="quiz-option w-full p-4 text-left rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 hover:border-blue-400 transition-all dark:text-slate-200">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            selectedAnswers[qIdx] = oIdx;
+            document.querySelectorAll(`[id^="q${qIdx}-o"]`).forEach(el => {
+                el.classList.remove('bg-blue-600', 'text-white');
+                el.classList.add('bg-slate-50', 'dark:bg-slate-700/50');
+            });
+            const selected = document.getElementById(`q${qIdx}-o${oIdx}`);
+            selected.classList.remove('bg-slate-50', 'dark:bg-slate-700/50');
+            selected.classList.add('bg-blue-600', 'text-white');
+        }
+
+        function checkQuiz() {
+            const score = i18n[currentLang].quiz.reduce((acc, q, idx) => acc + (selectedAnswers[idx] === q.ans ? 1 : 0), 0);
+            const res = document.getElementById('quiz-result');
+            res.classList.remove('hidden');
+            res.innerHTML = `<p class="text-xl font-bold dark:text-white">得分: ${score} / ${i18n[currentLang].quiz.length}</p>`;
+        }
+
+        function speak() {
+            const text = i18n[currentLang]["hero.subtitle"];
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            msg.voice = voices.find(v => v.lang.includes(currentLang === 'zh' ? 'zh-TW' : 'en-GB')) || voices[0];
+            window.speechSynthesis.speak(msg);
+        }
+
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
